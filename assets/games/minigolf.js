@@ -297,35 +297,41 @@ export function create(root, api) {
     const drag = Math.pow(sandy ? 0.964 : 0.9935, dt * 60);
     ball.vx *= drag;
     ball.vy *= drag;
-    ball.x += ball.vx * dt;
-    ball.y += ball.vy * dt;
+    const speed = Math.hypot(ball.vx, ball.vy);
+    const steps = Math.max(1, Math.ceil((speed * dt) / 3.5));
+    const sdt = dt / steps;
 
-    if (waterCheck()) return;
+    for (let stepIndex = 0; stepIndex < steps; stepIndex += 1) {
+      ball.x += ball.vx * sdt;
+      ball.y += ball.vy * sdt;
 
-    for (let pass = 0; pass < 2; pass += 1) {
-      for (const wall of BOUNDS) wallHit(wall);
-      for (const wall of hole.walls) wallHit(wall);
-      for (const post of hole.posts) postHit(post);
-    }
+      if (waterCheck()) return;
 
-    const toCupX = hole.cup.x - ball.x;
-    const toCupY = hole.cup.y - ball.y;
-    const toCup = Math.hypot(toCupX, toCupY);
-    if (toCup < CUP_R + BALL_R) {
-      const speed = Math.hypot(ball.vx, ball.vy);
-      if (speed < 175) {
-        ball.x = hole.cup.x;
-        ball.y = hole.cup.y;
-        ball.vx = 0;
-        ball.vy = 0;
-        potted();
-        return;
+      for (let pass = 0; pass < 2; pass += 1) {
+        for (const wall of BOUNDS) wallHit(wall);
+        for (const wall of hole.walls) wallHit(wall);
+        for (const post of hole.posts) postHit(post);
       }
-      ball.vx += (toCupX / toCup) * 40;
-      ball.vy += (toCupY / toCup) * 40;
-    } else if (toCup < 40) {
-      ball.vx += (toCupX / toCup) * 16 * dt * 60;
-      ball.vy += (toCupY / toCup) * 16 * dt * 60;
+
+      const toCupX = hole.cup.x - ball.x;
+      const toCupY = hole.cup.y - ball.y;
+      const toCup = Math.hypot(toCupX, toCupY) || 0.001;
+      if (toCup < CUP_R + BALL_R) {
+        const cupSpeed = Math.hypot(ball.vx, ball.vy);
+        if (cupSpeed < 175) {
+          ball.x = hole.cup.x;
+          ball.y = hole.cup.y;
+          ball.vx = 0;
+          ball.vy = 0;
+          potted();
+          return;
+        }
+        ball.vx += (toCupX / toCup) * 40 * sdt * 60;
+        ball.vy += (toCupY / toCup) * 40 * sdt * 60;
+      } else if (toCup < 40) {
+        ball.vx += (toCupX / toCup) * 16 * sdt * 60;
+        ball.vy += (toCupY / toCup) * 16 * sdt * 60;
+      }
     }
 
     if (Math.hypot(ball.vx, ball.vy) < 6) {
