@@ -575,9 +575,7 @@ export function create(root, api) {
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
+      canvas.removeEventListener("pointercancel", onCancel);
       root.innerHTML = "";
     },
   };
