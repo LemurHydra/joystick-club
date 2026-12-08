@@ -1,4 +1,4 @@
-import { makeCanvas, makeOverlay, COLORS, rand } from "./shared.js";
+import { makeCanvas, makeOverlay, makeTouchPad, COLORS, rand } from "./shared.js";
 
 const W = 520;
 const H = 420;
@@ -277,6 +277,16 @@ export function create(root, api) {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
 
+  makeTouchPad(root, {
+    label: "Fly the ship",
+    onDirection(dir, pressed) {
+      const action = dir === "up" ? "thrust" : dir === "down" ? null : dir;
+      if (!action) return;
+      if (pressed) keys.add(action);
+      else keys.delete(action);
+    },
+  });
+
   const fire = document.createElement("button");
   fire.type = "button";
   fire.className = "btn canvas-btn";
@@ -290,7 +300,7 @@ export function create(root, api) {
 
   overlay.show({
     titleText: "Rock Field",
-    copyText: "Turn with left and right, thrust with up, fire with space. Rocks split when hit. Three ships, endless waves.",
+    copyText: "Turn with left and right, thrust with up, fire with space or the Fire button. On a phone the pad under the field flies the ship. Rocks split when hit. Three ships, endless waves.",
     action: "Launch",
     onAction: reset,
   });
