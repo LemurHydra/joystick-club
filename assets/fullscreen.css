@@ -1,0 +1,120 @@
+/* Joystick Club — full-screen cabinet and crisp canovary layer */
+
+.cabinet {
+  position: relative;
+}
+
+/* canvases keep their own shape, but may never spill out of the cabinet */
+.game-canvas {
+  display: block;
+  width: min(100%, var(--gw, 100%));
+  height: auto;
+  max-height: min(72vh, 620px);
+  margin: 0 auto;
+  border-radius: 2px;
+}
+
+.stage__bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.cabinet__exit {
+  display: none;
+}
+
+body.is-immersed {
+  overflow: hidden;
+}
+
+/* ---------- the cabinet owns the screen ---------- */
+
+.cabinet[data-expanded="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 18%, #1d1713 0%, #080706 72%);
+  box-shadow: none;
+  overflow: auto;
+}
+
+.cabinet[data-expanded="true"] .cabinet__screen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cabinet[data-expanded="true"] .game-canvas {
+  width: min(100%, calc(var(--gw, 480px) * 2));
+  max-height: 100%;
+}
+
+.cabinet[data-expanded="true"] .hud {
+  justify-content: center;
+  gap: 10px 22px;
+  padding-top: 6px;
+}
+
+.cabinet[data-expanded="true"] .hud__stat strong {
+  font-size: 1.5rem;
+}
+
+.cabinet[data-expanded="true"] .cabinet__exit {
+  display: inline-flex;
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 2;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 252, 240, 0.35);
+  background: rgba(10, 9, 8, 0.72);
+  color: var(--cream);
+  font-family: var(--pixel);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cabinet[data-expanded="true"] .cabinet__exit:hover {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+/* board games (dom cabinets) still read at a comfortable size on a big screen */
+.cabinet[data-expanded="true"] .cabinet__screen > div {
+  max-width: min(100%, 760px);
+}
+
+@media (max-width: 720px) {
+  .stage__bar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .cabinet[data-expanded="true"] {
+    padding: 6px;
+  }
+
+  .cabinet[data-expanded="true"] .game-canvas {
+    width: 100%;
+    max-height: calc(100vh - 130px);
+  }
+}

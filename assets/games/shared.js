@@ -10,6 +10,10 @@ export const COLORS = {
   dim: "rgba(255,252,240,0.35)",
 };
 
+/* Every cabinet thinks in its own logical pixels, but the backing store is
+   drawn at the screen's real density so lines and type stay crisp. */
+const DPR = () => Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+
 export function makeOverlay(root) {
   const el = document.createElement("div");
   el.className = "overlay";
@@ -46,12 +50,20 @@ export function makeOverlay(root) {
 
 export function makeCanvas(root, width, height, label) {
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  const ratio = DPR();
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
   canvas.className = "game-canvas";
+  canvas.dataset.baseWidth = String(width);
+  canvas.dataset.baseHeight = String(height);
+  canvas.style.setProperty("--gw", `${width}px`);
+  canvas.style.setProperty("--gh", `${height}px`);
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
   root.append(canvas);
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   return canvas;
 }
 
