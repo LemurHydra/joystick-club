@@ -300,6 +300,17 @@ export function create(root, api) {
     ctx.font = "9px monospace";
     ctx.fillText("DISTANCE", 16, 42);
 
+    if (waiting && state === "run") {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(239,193,68,0.9)";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText("HOLD TO START", W / 2, 150);
+      ctx.fillStyle = "rgba(255,252,240,0.55)";
+      ctx.font = "10px monospace";
+      ctx.fillText("HOLD TO HOOK · RELEASE AT THE TOP", W / 2, 170);
+      ctx.textAlign = "left";
+    }
+
     if ((waiting || hintAge < 4) && state === "run") {
       ctx.textAlign = "center";
       ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.min(0.7, 4 - hintAge) * 0.6})`;

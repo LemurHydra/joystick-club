@@ -242,6 +242,17 @@ export function create(root, api) {
       ctx.fillRect(0, 0, W, H);
     }
 
+    if (waiting && state === "run") {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(239,193,68,0.9)";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText("HOLD TO START", W / 2, 128);
+      ctx.fillStyle = "rgba(255,252,240,0.55)";
+      ctx.font = "10px monospace";
+      ctx.fillText("HOLD TO DRIFT LEFT · RELEASE TO DRIFT RIGHT", W / 2, 148);
+      ctx.textAlign = "left";
+    }
+
     if ((waiting || (time < 4 && state === "run")) && state === "run") {
       ctx.textAlign = "center";
       ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.max(0, 0.65 - time * 0.15)})`;
@@ -297,7 +308,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Drift Edge",
     copyText:
-      "The car never stops accelerating, and the road never apologises for its bends. Hold to drift left, release to drift right, and keep both wheels inside the yellow lines. The faster you go, the harder the corners push.",
+      "Touch or hold space to pull away, then hold to drift left and release to drift right. Once moving, the car never stops accelerating, and the road never apologises for its bends. Keep both wheels inside the yellow lines; the faster you go, the harder the corners push.",
     action: "Pull away",
     onAction: reset,
   });
