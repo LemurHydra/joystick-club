@@ -267,20 +267,28 @@ export function create(root, api) {
   }
 
   function step(dt) {
-    const drag = Math.pow(0.992, dt * 60);
+    let fastest = 0;
     for (const ball of balls) {
-      if (ball.potted) continue;
-      ball.x += ball.vx * dt;
-      ball.y += ball.vy * dt;
-      ball.vx *= drag;
-      ball.vy *= drag;
+      if (!ball.potted) fastest = Math.max(fastest, speedOf(ball));
     }
-    pocketCheck();
-    if (balls.every((ball) => ball.potted || speedOf(ball) < 900)) {
+    const steps = Math.max(1, Math.ceil((fastest * dt) / 3.5));
+    const sdt = dt / steps;
+    const drag = Math.pow(0.992, sdt * 60);
+
+    for (let stepIndex = 0; stepIndex < steps; stepIndex += 1) {
+      for (const ball of balls) {
+        if (ball.potted) continue;
+        ball.x += ball.vx * sdt;
+        ball.y += ball.vy * sdt;
+        ball.vx *= drag;
+        ball.vy *= drag;
+      }
+      pocketCheck();
       for (let pass = 0; pass < 2; pass += 1) {
         cushions();
         collide();
       }
+      if (!moving()) break;
     }
     if (!moving()) settle();
   }
