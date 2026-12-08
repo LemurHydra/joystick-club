@@ -1,6 +1,6 @@
 # Joystick Club
 
-A small browser game library: nineteen hand-built games across arcade, puzzle, word, reflex, strategy and cards. No accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
+A browser game library: twenty-five hand-built games across arcade, puzzle, word, reflex, strategy and cards. No accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
 
 ## Games
 
@@ -25,6 +25,12 @@ A small browser game library: nineteen hand-built games across arcade, puzzle, w
 | 17 | Quick Draw | Reflex | 2004 | Click |
 | 18 | Mole Rush | Reflex | 1976 | Click / tap |
 | 19 | Twenty-One | Card | 1700 | Click |
+| 20 | Follow the Lights | Reflex | 1978 | Click / tap |
+| 21 | Crack the Code | Puzzle | 1970 | Click |
+| 22 | Four In A Row | Strategy | 1974 | Click |
+| 23 | Typing Sprint | Word | 1874 | Keyboard |
+| 24 | Moon Lander | Arcade | 1969 | Arrows, up to thrust |
+| 25 | Rock Field | Arcade | 1979 | Arrows, space |
 
 ## Run locally
 
@@ -41,7 +47,8 @@ Any static file server works, including `npx serve .`.
 
 ```
 index.html            page shell, masthead, library, cabinet stage
-assets/styles.css     design system, library layout, game styles
+assets/styles.css     design system, shell layout, stage
+assets/library.css    filters, card tuning, styles for the newer cabinets
 assets/main.js        catalogue data, filters, hash router, score storage
 assets/games/*.js     one module per cabinet, each exports create(root, api)
 ```
