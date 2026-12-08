@@ -1,0 +1,291 @@
+/* Joystick Club — club card, daily cabinet, search and catalogue extras */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- sound switch in the house-rules strip ---------- */
+
+.sound-toggle {
+  margin-left: 14px;
+  padding: 4px 10px;
+  border: 1px solid rgba(23, 19, 16, 0.4);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--pixel);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sound-toggle:hover {
+  border-color: var(--ink);
+  background: rgba(23, 19, 16, 0.08);
+}
+
+.sound-toggle[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+
+/* ---------- today at the club ---------- */
+
+.club {
+  background: #171310;
+  color: var(--cream);
+  padding: 42px 0 46px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+
+.club__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+
+.club__kicker {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--pixel);
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.club h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.club__title {
+  margin: 12px 0 2px;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.club__blurb {
+  max-width: 44ch;
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: rgba(255, 252, 240, 0.72);
+}
+
+.club__streak {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: rgba(255, 252, 240, 0.6);
+}
+
+.club__card {
+  padding: 14px;
+  border: 2px solid rgba(255, 252, 240, 0.18);
+}
+
+.club__card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.club__card-head strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--cream);
+}
+
+.club__stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17px, 1fr));
+  gap: 3px;
+}
+
+.stamp {
+  display: block;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 252, 240, 0.14);
+  background: rgba(255, 252, 240, 0.04);
+}
+
+.stamp.is-on {
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.stamp:hover {
+  border-color: var(--cream);
+}
+
+.stamp:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 1px;
+}
+
+.club__hint {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: rgba(255, 252, 240, 0.5);
+}
+
+/* ---------- catalogue search and recent row ---------- */
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.search input {
+  flex: 1 1 280px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  background: #fffdf5;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.search input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.search__hint {
+  font-family: var(--pixel);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(23, 19, 16, 0.55);
+}
+
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.recent__label {
+  font-family: var(--pixel);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(23, 19, 16, 0.55);
+}
+
+.chip {
+  padding: 6px 11px;
+  border: 1px solid rgba(23, 19, 16, 0.35);
+  color: var(--ink);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.chip:hover {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* ---------- saved cabinets ---------- */
+
+.card {
+  position: relative;
+}
+
+.card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card__link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.card__top {
+  padding-right: 34px;
+}
+
+.card__fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(23, 19, 16, 0.25);
+  background: rgba(255, 252, 240, 0.9);
+  color: rgba(23, 19, 16, 0.35);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card__fav:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.card__fav[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.empty {
+  margin-top: 18px;
+  font-size: 0.92rem;
+  color: rgba(23, 19, 16, 0.65);
+}
+
+@media (max-width: 760px) {
+  .club {
+    padding: 30px 0 34px;
+  }
+
+  .club__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .club__stamps {
+    grid-template-columns: repeat(auto-fill, minmax(15px, 1fr));
+  }
+
+  .sound-toggle {
+    margin-left: 10px;
+  }
+}
