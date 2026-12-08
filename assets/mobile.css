@@ -178,6 +178,39 @@ body {
   }
 }
 
+/* Klondike: the stock, waste and four foundations do not fit one phone row */
+@media (max-width: 520px) {
+  .sol__top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sol__spacer {
+    display: none;
+  }
+
+  .sol__foundations {
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .sol-stock,
+  .sol-waste,
+  .sol-foundation {
+    width: 46px;
+    height: 64px;
+    font-size: 1rem;
+  }
+
+  .sol__tableau {
+    gap: 4px;
+  }
+
+  .sol-card {
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 420px) {
   .fc-cell,
   .fc-found {
