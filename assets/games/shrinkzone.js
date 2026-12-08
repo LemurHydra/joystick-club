@@ -28,6 +28,11 @@ export function create(root, api) {
   let score = 0;
   let spin = 0;
   let hurt = 0;
+  let repair = null;
+  let repairTimer = 9;
+  let notice = "";
+  let noticeAge = 0;
+  let warned = false;
 
   function radius() {
     return START_R + (END_R - START_R) * Math.min(1, time / RUN);
@@ -40,6 +45,13 @@ export function create(root, api) {
     cells.push({ x: CX + Math.cos(angle) * dist, y: CY + Math.sin(angle) * dist, taken: false });
   }
 
+  function spawnRepair() {
+    const limit = Math.max(12, radius() - 26);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.sqrt(Math.random()) * limit;
+    repair = { x: CX + Math.cos(angle) * dist, y: CY + Math.sin(angle) * dist };
+  }
+
   function reset() {
     time = 0;
     player = { x: CX, y: CY };
@@ -50,6 +62,11 @@ export function create(root, api) {
     score = 0;
     spin = 0;
     hurt = 0;
+    repair = null;
+    repairTimer = 9;
+    notice = "";
+    noticeAge = 0;
+    warned = false;
     state = "run";
     api.setScore(0);
     overlay.hide();
@@ -76,6 +93,7 @@ export function create(root, api) {
     time += dt;
     hurt = Math.max(0, hurt - dt);
     invuln = Math.max(0, invuln - dt);
+    noticeAge = Math.max(0, noticeAge - dt);
     spin += (0.55 + time * 0.012) * dt;
 
     let dx = 0;
@@ -106,6 +124,12 @@ export function create(root, api) {
       player.x = CX + (player.x - CX) * pull;
       player.y = CY + (player.y - CY) * pull;
       if (hp <= 0) return finish(false);
+    }
+
+    if (!warned && time > 30) {
+      warned = true;
+      notice = "FOURTH BEAM";
+      noticeAge = 2.4;
     }
 
     const arms = time > 30 ? 4 : 3;
@@ -144,6 +168,18 @@ export function create(root, api) {
     cells = cells.filter((cell) => !cell.taken);
     while (cells.length < 7) spawnCell();
 
+    repairTimer -= dt;
+    if (repairTimer <= 0 && !repair) {
+      spawnRepair();
+      repairTimer = 12;
+    }
+    if (repair && Math.hypot(repair.x - player.x, repair.y - player.y) < 17) {
+      hp = Math.min(3, hp + 0.7);
+      repair = null;
+      notice = "HULL PATCHED";
+      noticeAge = 1.4;
+    }
+
     if (time >= RUN) return finish(true);
   }
 
@@ -156,7 +192,7 @@ export function create(root, api) {
     ctx.beginPath();
     ctx.arc(CX, CY, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(239,193,68,0.55)";
+    ctx.strokeStyle = time > RUN - 10 ? "rgba(217,58,43,0.8)" : "rgba(239,193,68,0.55)";
     ctx.lineWidth = 3;
     ctx.stroke();
 
@@ -179,6 +215,15 @@ export function create(root, api) {
       ctx.strokeRect(cell.x - 6, cell.y - 6, 12, 12);
     }
 
+    if (repair) {
+      ctx.fillStyle = "#6fdc8c";
+      ctx.fillRect(repair.x - 7, repair.y - 2.5, 14, 5);
+      ctx.fillRect(repair.x - 2.5, repair.y - 7, 5, 14);
+      ctx.strokeStyle = "rgba(111,220,140,0.5)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(repair.x - 9, repair.y - 9, 18, 18);
+    }
+
     ctx.save();
     ctx.globalAlpha = invuln > 0 && Math.floor(time * 18) % 2 === 0 ? 0.4 : 1;
     ctx.fillStyle = COLORS.cream;
@@ -197,6 +242,14 @@ export function create(root, api) {
     for (let i = 0; i < 3; i += 1) {
       ctx.fillStyle = i < Math.ceil(hp) ? COLORS.red : "rgba(255,252,240,0.15)";
       ctx.fillRect(12 + i * 16, H - 20, 12, 7);
+    }
+
+    if (noticeAge > 0) {
+      ctx.fillStyle = COLORS.paper;
+      ctx.font = "bold 11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(notice, CX, 44);
+      ctx.textAlign = "left";
     }
 
     if (hurt > 0) {
@@ -267,7 +320,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Shrink Zone",
     copyText:
-      "The ring closes for a minute and three beams turn across it, with a fourth joining halfway. Collect the gold cells, stay inside the ring, and do not touch a beam. Hold a thumb or the mouse to steer; WASD and arrows work too.",
+      "The ring closes for a minute and three beams turn across it, with a fourth joining at the halfway mark. Collect the gold cells, stay inside the ring, and keep off the beams. A green patch drifts in now and then and repairs part of a heart. Hold a thumb or the mouse to steer; WASD and arrows work too.",
     action: "Drop in",
     onAction: reset,
   });

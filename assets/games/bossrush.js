@@ -30,6 +30,8 @@ export function create(root, api) {
   let boss = null;
   let index = 0;
   let beaten = 0;
+  let flawless = 0;
+  let hitThisBoss = false;
   let rest = 0;
   let flash = 0;
 
@@ -45,11 +47,12 @@ export function create(root, api) {
       drift: spec.drift,
       angle: 0,
       timer: 1,
-      spin: 0,
+      phase: 1,
       hit: 0,
     };
     bullets = [];
     shots = [];
+    hitThisBoss = false;
   }
 
   function reset() {
@@ -58,6 +61,7 @@ export function create(root, api) {
     invuln = 0;
     cooldown = 0;
     beaten = 0;
+    flawless = 0;
     index = 0;
     rest = 0;
     time = 0;
@@ -77,7 +81,7 @@ export function create(root, api) {
     overlay.show({
       titleText: won ? "Arena cleared" : "Ship down",
       copyText: won
-        ? "Three bosses, three patterns, one small ship left standing."
+        ? `Three bosses down, ${flawless} of them without taking a hit.`
         : `${beaten} boss${beaten === 1 ? "" : "es"} down before the bullets found the ship.`,
       action: "Run it again",
       onAction: reset,
@@ -90,6 +94,7 @@ export function create(root, api) {
     hp -= 1;
     invuln = 1.2;
     flash = 0.3;
+    hitThisBoss = true;
     if (hp <= 0) finish(false);
   }
 
@@ -103,6 +108,14 @@ export function create(root, api) {
       if (rest <= 0) spawnBoss(index);
       return;
     }
+
+    if (boss.phase === 1 && boss.hp <= boss.max * 0.45) {
+      boss.phase = 2;
+      boss.timer = 0.5;
+      flash = 0.22;
+      bullets = [];
+    }
+    const fury = boss.phase === 2 ? 1.4 : 1;
 
     let dx = 0;
     let dy = 0;
@@ -135,23 +148,25 @@ export function create(root, api) {
 
     boss.timer -= dt;
     if (boss.pattern === "burst" && boss.timer <= 0) {
-      boss.timer = Math.max(1.2, 2.1 - beaten * 0.2);
-      for (let i = 0; i < 12; i += 1) {
-        const angle = (i / 12) * Math.PI * 2;
-        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 96, vy: Math.sin(angle) * 96, r: 4 });
+      boss.timer = Math.max(1.2, 2.1 - beaten * 0.2) / fury;
+      const count = boss.phase === 2 ? 16 : 12;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (i / count) * Math.PI * 2;
+        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 96 * fury, vy: Math.sin(angle) * 96 * fury, r: 4 });
       }
     } else if (boss.pattern === "spiral" && boss.timer <= 0) {
-      boss.timer = 0.11;
+      boss.timer = 0.11 / fury;
       boss.angle += 0.42;
       for (let arm = 0; arm < 2; arm += 1) {
         const angle = boss.angle + arm * Math.PI;
-        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 112, vy: Math.sin(angle) * 112, r: 3.4 });
+        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 112 * fury, vy: Math.sin(angle) * 112 * fury, r: 3.4 });
       }
     } else if (boss.pattern === "sweep" && boss.timer <= 0) {
-      boss.timer = 1.5;
-      for (let i = -2; i <= 2; i += 1) {
+      boss.timer = 1.5 / fury;
+      const spread = boss.phase === 2 ? 3 : 2;
+      for (let i = -spread; i <= spread; i += 1) {
         const angle = Math.atan2(player.y - boss.y, player.x - boss.x) + i * 0.22;
-        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 150, vy: Math.sin(angle) * 150, r: 4 });
+        bullets.push({ x: boss.x, y: boss.y, vx: Math.cos(angle) * 150 * fury, vy: Math.sin(angle) * 150 * fury, r: 4 });
       }
     }
 
@@ -185,6 +200,8 @@ export function create(root, api) {
 
     if (boss.hp <= 0) {
       beaten += 1;
+      if (!hitThisBoss) flawless += 1;
+      hitThisBoss = false;
       api.setScore(beaten);
       bullets = [];
       shots = [];
@@ -219,7 +236,7 @@ export function create(root, api) {
       ctx.fillRect(shot.x - 2, shot.y - 7, 4, 12);
     }
     for (const bullet of bullets) {
-      ctx.fillStyle = COLORS.red;
+      ctx.fillStyle = boss && boss.phase === 2 ? "#ff7a5c" : COLORS.red;
       ctx.beginPath();
       ctx.arc(bullet.x, bullet.y, bullet.r, 0, Math.PI * 2);
       ctx.fill();
@@ -229,7 +246,8 @@ export function create(root, api) {
     }
 
     if (boss) {
-      ctx.fillStyle = boss.hit > 0 ? COLORS.cream : boss.colour;
+      const angry = boss.phase === 2;
+      ctx.fillStyle = boss.hit > 0 ? COLORS.cream : angry ? "#ff7a5c" : boss.colour;
       ctx.beginPath();
       ctx.arc(boss.x, boss.y, 28, 0, Math.PI * 2);
       ctx.fill();
@@ -239,6 +257,13 @@ export function create(root, api) {
       ctx.arc(boss.x + 9, boss.y - 6, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillRect(boss.x - 12, boss.y + 6, 24, 5);
+      if (angry) {
+        ctx.strokeStyle = "rgba(255,122,92,0.6)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(boss.x, boss.y, 36 + Math.sin(time * 9) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     ctx.save();
@@ -256,19 +281,30 @@ export function create(root, api) {
     if (boss) {
       ctx.fillStyle = "rgba(255,252,240,0.15)";
       ctx.fillRect(40, 22, W - 80, 8);
-      ctx.fillStyle = boss.colour;
+      ctx.fillStyle = boss.phase === 2 ? "#ff7a5c" : boss.colour;
       ctx.fillRect(40, 22, (W - 80) * Math.max(0, boss.hp / boss.max), 8);
       ctx.fillStyle = COLORS.cream;
       ctx.font = "10px monospace";
       ctx.fillText(`${boss.name.toUpperCase()}  ${Math.max(0, boss.hp)}/${boss.max}`, 40, 16);
       ctx.textAlign = "right";
       ctx.fillText(`BOSS ${beaten + 1}/${BOSSES.length}`, W - 40, 16);
+      if (boss.phase === 2) {
+        ctx.fillStyle = "#ff7a5c";
+        ctx.fillText("ENRAGED", W - 40, 40);
+      }
       ctx.textAlign = "left";
     }
 
     for (let i = 0; i < 3; i += 1) {
       ctx.fillStyle = i < hp ? COLORS.paper : "rgba(255,252,240,0.14)";
       ctx.fillRect(12 + i * 16, H - 18, 12, 7);
+    }
+    if (flawless > 0) {
+      ctx.fillStyle = "rgba(255,252,240,0.5)";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`FLAWLESS ${flawless}`, W - 12, H - 12);
+      ctx.textAlign = "left";
     }
 
     if (flash > 0) {
@@ -339,7 +375,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Boss Rush",
     copyText:
-      "Your ship fires at the boss on its own, so all you have to do is move: WASD, the arrow keys, or a thumb held anywhere on the arena. Three bosses, each with its own bullet pattern, and three hearts to spend.",
+      "Your ship fires at the boss on its own, so all you have to do is move: WASD, the arrow keys, or a thumb held anywhere on the arena. Three bosses, each with its own bullet pattern, and three hearts to spend. Every boss turns faster and thicker below half health, and clearing one untouched earns a flawless mark.",
     action: "Enter the arena",
     onAction: reset,
   });
