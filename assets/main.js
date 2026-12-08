@@ -2,7 +2,7 @@
 
 import { GAMES } from "./catalogue.js";
 
-const CATEGORIES = ["All", "Arcade", "Puzzle", "Word", "Reflex", "Strategy", "Card"];
+const CATEGORIES = ["All", "Arcade", "Puzzle", "Word", "Brain", "Reflex", "Strategy", "Card"];
 
 const store = {
   get(key, fallback = null) {

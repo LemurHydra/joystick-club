@@ -2,5 +2,7 @@
 
 import { BASE } from "./catalogue/base.js";
 import { EXTRA } from "./catalogue/extra.js";
+import { THIRD } from "./catalogue/third.js";
+import { FOURTH } from "./catalogue/fourth.js";
 
-export const GAMES = [...BASE, ...EXTRA];
+export const GAMES = [...BASE, ...EXTRA, ...THIRD, ...FOURTH];
