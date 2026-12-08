@@ -1,6 +1,6 @@
 # Joystick Club
 
-A browser game library: twenty-five hand-built games across arcade, puzzle, word, reflex, strategy and cards. No accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
+A browser game library: forty-five hand-built games across arcade, puzzle, word, reflex, strategy and cards. No accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
 
 ## Games
 
@@ -31,6 +31,26 @@ A browser game library: twenty-five hand-built games across arcade, puzzle, word
 | 23 | Typing Sprint | Word | 1874 | Keyboard |
 | 24 | Moon Lander | Arcade | 1969 | Arrows, up to thrust |
 | 25 | Rock Field | Arcade | 1979 | Arrows, space |
+| 26 | Dot Chase | Arcade | 1980 | Arrows / WASD |
+| 27 | Road Hop | Arcade | 1981 | Arrows / WASD, side taps |
+| 28 | Cloud Bounce | Arcade | 2009 | Left / right arrows |
+| 29 | Tower Stack | Arcade | 2019 | Space / click / tap |
+| 30 | Crate Push | Puzzle | 1982 | Arrows / WASD, undo |
+| 31 | Number Grid | Puzzle | 1979 | Click, number pad |
+| 32 | Pipe Dream | Puzzle | 1989 | Click to rotate |
+| 33 | Labyrinth | Puzzle | 1980 | Arrows / WASD |
+| 34 | Word Scramble | Word | 1970 | Keyboard |
+| 35 | Letter Grid | Word | 1976 | Click adjacent letters |
+| 36 | Word Search | Word | 1968 | Click first and last letter |
+| 37 | Grid Pixels | Puzzle | 1987 | Click, right-click to cross |
+| 38 | Draughts | Strategy | 1100 | Click |
+| 39 | Reversi | Strategy | 1883 | Click |
+| 40 | Last Stone | Strategy | 1500 BC | Click |
+| 41 | Kalah | Strategy | 700 | Click |
+| 42 | Klondike | Card | 1870 | Click |
+| 43 | Draw Poker | Card | 1979 | Click |
+| 44 | Target Practice | Reflex | 1990 | Click / tap |
+| 45 | Stop the Bar | Reflex | 1995 | Space / click |
 
 ## Run locally
 
@@ -46,19 +66,23 @@ Any static file server works, including `npx serve .`.
 ## Structure
 
 ```
-index.html            page shell, masthead, library, cabinet stage
-assets/styles.css     design system, shell layout, stage
-assets/library.css    filters, card tuning, styles for the newer cabinets
-assets/main.js        catalogue data, filters, hash router, score storage
-assets/games/*.js     one module per cabinet, each exports create(root, api)
+index.html              page shell, masthead, library, cabinet stage
+assets/styles.css       design system, shell layout, stage
+assets/library.css      filters, card tuning, styles for cabinets 11-25
+assets/library-2.css    cabinet styles for 26-45
+assets/catalogue.js     merges the two catalogue halves into GAMES
+assets/main.js          filters, hash router, score storage
+assets/games/*.js       one module per cabinet, each exports create(root, api)
 ```
+
+The catalogue is split in two so each file stays small: `assets/catalogue/base.js` holds cabinets 01-25 and `assets/catalogue/extra.js` holds 26-45. `assets/catalogue.js` exports `GAMES = [...BASE, ...EXTRA]`, and `assets/main.js` imports it.
 
 Every game module returns `{ restart, destroy }`, so opening another cabinet always tears the previous one down cleanly. The shared API is tiny: `setScore`, `getBest`, `submit` for local bests, plus the `makeOverlay` and `makeCanvas` helpers.
 
 ## Adding a game
 
-1. Add an entry to the `GAMES` array in `assets/main.js` with a unique `id`, category, year and score labels.
-2. Create `assets/games/<id>.js` exporting `create(root, api)`.
+1. Add an entry to `assets/catalogue/extra.js` (or `base.js`) with a unique `id`, category, year and score labels.
+2. Create `assets/games/<id>.js` exporting `create(root, api)` and, if it needs new styles, a matching block in `assets/library-2.css`.
 3. Use the helpers in `assets/games/shared.js`; call `api.submit(value)` when a run ends.
 
 ## Deploy
