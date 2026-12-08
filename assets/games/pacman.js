@@ -1,5 +1,5 @@
 /* Dot Chase — a small maze chase. Two ghosts, three lives, one job: eat every dot. */
-import { makeCanvas, makeOverlay, COLORS } from "./shared.js";
+import { makeCanvas, makeOverlay, makeTouchPad, COLORS } from "./shared.js";
 
 const TILE = 28;
 const MAZE = [
@@ -260,13 +260,21 @@ export function create(root, api) {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
 
+  makeTouchPad(root, {
+    label: "Steer the dot",
+    onDirection(dir, pressed) {
+      if (pressed) keys.add(dir);
+      else keys.delete(dir);
+    },
+  });
+
   loadMaze();
   resetPositions();
   raf = requestAnimationFrame(step);
 
   overlay.show({
     titleText: "Dot Chase",
-    copyText: "Arrow keys or WASD steer the dot through the maze. Eat every dot, keep away from the two ghosts, and you get three lives to do it.",
+    copyText: "Arrow keys, WASD or the pad under the maze steer the dot. Eat every dot, keep away from the two ghosts, and you get three lives to do it.",
     action: "Start the chase",
     onAction: start,
   });
