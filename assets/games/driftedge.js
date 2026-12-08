@@ -243,6 +243,8 @@ export function create(root, api) {
     }
 
     if (waiting && state === "run") {
+      ctx.fillStyle = "rgba(12,10,16,0.72)";
+      ctx.fillRect(60, 106, W - 120, 58);
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(239,193,68,0.9)";
       ctx.font = "bold 18px monospace";
@@ -253,11 +255,11 @@ export function create(root, api) {
       ctx.textAlign = "left";
     }
 
-    if ((waiting || (time < 4 && state === "run")) && state === "run") {
+    if (!waiting && time < 4 && state === "run") {
       ctx.textAlign = "center";
-      ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.max(0, 0.65 - time * 0.15)})`;
+      ctx.fillStyle = `rgba(255,252,240,${Math.max(0, 0.65 - time * 0.15)})`;
       ctx.font = "10px monospace";
-      ctx.fillText(waiting ? "HOLD ANYWHERE TO PULL AWAY" : "HOLD TO DRIFT LEFT · RELEASE TO DRIFT RIGHT", W / 2, H - 20);
+      ctx.fillText("HOLD TO DRIFT LEFT · RELEASE TO DRIFT RIGHT", W / 2, H - 20);
       ctx.textAlign = "left";
     }
   }

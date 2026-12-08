@@ -301,6 +301,8 @@ export function create(root, api) {
     ctx.fillText("DISTANCE", 16, 42);
 
     if (waiting && state === "run") {
+      ctx.fillStyle = "rgba(12,10,16,0.72)";
+      ctx.fillRect(70, 126, W - 140, 56);
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(239,193,68,0.9)";
       ctx.font = "bold 18px monospace";
@@ -311,11 +313,11 @@ export function create(root, api) {
       ctx.textAlign = "left";
     }
 
-    if ((waiting || hintAge < 4) && state === "run") {
+    if (!waiting && hintAge < 4 && state === "run") {
       ctx.textAlign = "center";
-      ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.min(0.7, 4 - hintAge) * 0.6})`;
+      ctx.fillStyle = `rgba(255,252,240,${Math.min(0.7, 4 - hintAge) * 0.6})`;
       ctx.font = "10px monospace";
-      ctx.fillText(waiting ? "HOLD TO HOOK AND DROP IN" : "HOLD TO HOOK · RELEASE TO FLY", W / 2, H - 18);
+      ctx.fillText("HOLD TO HOOK · RELEASE TO FLY", W / 2, H - 18);
       ctx.textAlign = "left";
     }
   }
