@@ -4,7 +4,7 @@ const KEY = "jc:muted";
 
 let ctx = null;
 let muted = false;
-let lastTick = 0;
+const ticks = [];
 
 try {
   muted = JSON.parse(localStorage.getItem(KEY) || "false") === true;
@@ -79,12 +79,15 @@ export const sound = {
     tone(523, 0.075, 0.11, "triangle", 0.045);
   },
 
+  /* short rise on a score increase; capped so counters cannot drone */
   tick(step = 0) {
     const now = performance.now();
-    if (now - lastTick < 90) return;
-    lastTick = now;
+    while (ticks.length && now - ticks[0] > 2500) ticks.shift();
+    if (ticks.length >= 6) return;
+    if (now - (ticks[ticks.length - 1] || 0) < 120) return;
+    ticks.push(now);
     const base = 520 + Math.min(12, step) * 26;
-    tone(base, 0, 0.04, "square", 0.02, base + 70);
+    tone(base, 0, 0.04, "square", 0.016, base + 70);
   },
 
   best() {
