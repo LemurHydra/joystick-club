@@ -1,5 +1,5 @@
 /* Tower Stack — one tap at a time, a tower that only gets narrower. */
-import { COLORS, clamp, makeCanvas, makeOverlay } from "./shared.js";
+import { COLORS, makeCanvas, makeOverlay } from "./shared.js";
 
 const W = 400;
 const H = 520;
@@ -21,6 +21,10 @@ export function create(root, api) {
   let speed = 120;
   let cam = 0;
   let flash = 0;
+  let perfectStreak = 0;
+  let perfectPoints = 0;
+
+  const score = () => stack.length - 1 + perfectPoints;
 
   function reset() {
     stack = [{ x: (W - START_W) / 2, w: START_W }];
@@ -29,6 +33,8 @@ export function create(root, api) {
     speed = 125;
     cam = 0;
     flash = 0;
+    perfectStreak = 0;
+    perfectPoints = 0;
     state = "run";
     api.setScore(0);
     overlay.hide();
@@ -40,10 +46,10 @@ export function create(root, api) {
   function finish() {
     state = "over";
     const floors = stack.length - 1;
-    api.submit(floors);
+    api.submit(score());
     overlay.show({
       titleText: "Tower down",
-      copyText: `${floors} floor${floors === 1 ? "" : "s"} and a breeze was enough. Perfect drops keep the width.`,
+      copyText: `${floors} floor${floors === 1 ? "" : "s"}, ${perfectPoints} points of clean drops, and a breeze was enough. Perfect drops keep the width and pay extra.`,
       action: "Build again",
       onAction: reset,
     });
@@ -64,12 +70,18 @@ export function create(root, api) {
     const x = perfect ? prev.x : left;
     const w = perfect ? Math.min(START_W, width + 8) : width;
     stack.push({ x, w });
+    if (perfect) {
+      perfectStreak += 1;
+      perfectPoints += 2 + Math.min(8, perfectStreak);
+    } else {
+      perfectStreak = 0;
+    }
     flash = perfect ? 0.28 : 0;
-    api.setScore(stack.length - 1);
     speed = Math.min(340, speed + 9);
     moving = { x: perfect ? x : width < prev.w ? left : prev.x, w };
     if (moving.x < 0) moving.x = 0;
     dir = Math.random() < 0.5 ? -1 : 1;
+    api.setScore(score());
   }
 
   function step(dt) {
@@ -100,9 +112,13 @@ export function create(root, api) {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "rgba(255,252,240,0.35)";
+    ctx.fillStyle = "rgba(255,252,240,0.45)";
     ctx.font = "10px monospace";
-    ctx.fillText(`${stack.length - 1} floors`, 14, 24);
+    ctx.fillText(`${score()} pts · ${stack.length - 1} floors`, 14, 24);
+    if (perfectStreak > 1) {
+      ctx.fillStyle = COLORS.paper;
+      ctx.fillText(`PERFECT ×${perfectStreak}`, 14, 40);
+    }
 
     const palette = [COLORS.paper, COLORS.cream, "#7fc8f8", COLORS.red];
     for (let i = 0; i < stack.length; i += 1) {
@@ -157,7 +173,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Tower Stack",
     copyText:
-      "A block slides back and forth above the last one. Tap, click or press space when it hangs over the floor below. The overhang falls away, and a perfect drop gives width back.",
+      "A block slides back and forth above the last one. Tap, click or press space when it hangs over the floor below. The overhang falls away; land within four pixels of the floor and the drop counts as perfect, keeping the width and scoring extra. Chain perfects for a rising bonus.",
     action: "Lay the first block",
     onAction: reset,
   });

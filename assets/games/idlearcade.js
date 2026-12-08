@@ -9,6 +9,7 @@ const GENERATORS = [
   { name: "Prize Counter", base: 9, cost: 320 },
   { name: "Neon Sign", base: 34, cost: 1400 },
 ];
+const MILESTONE = 5000;
 
 export function create(root, api) {
   const canvas = makeCanvas(root, W, H, "Idle Arcade: a big coin to tap and rows of machines to buy");
@@ -23,8 +24,13 @@ export function create(root, api) {
   let clickPower = 1;
   let owned = [0, 0, 0, 0];
   let costMul = 1;
+  let milestones = 0;
   let saveTimer = 0;
   let pop = 0;
+  let toast = "";
+  let toastAge = 0;
+
+  const incomeMul = () => Math.pow(1.25, milestones);
 
   function costOf(index) {
     return Math.ceil(GENERATORS[index].cost * Math.pow(1.32, owned[index]));
@@ -33,7 +39,7 @@ export function create(root, api) {
   function rate() {
     let sum = 0;
     for (let i = 0; i < GENERATORS.length; i += 1) sum += GENERATORS[i].base * owned[i];
-    return sum;
+    return sum * incomeMul();
   }
 
   function fmt(value) {
@@ -49,8 +55,11 @@ export function create(root, api) {
     clickPower = 1;
     owned = [0, 0, 0, 0];
     costMul = 1;
+    milestones = 0;
     saveTimer = 0;
     pop = 0;
+    toast = "";
+    toastAge = 0;
     state = "run";
     api.setScore(0);
     api.submit(0);
@@ -61,7 +70,7 @@ export function create(root, api) {
   }
 
   function tap() {
-    const earn = clickPower * costMul;
+    const earn = clickPower * costMul * incomeMul();
     tokens += earn;
     total += earn;
     pop = 0.14;
@@ -83,11 +92,22 @@ export function create(root, api) {
     pop = 0.16;
   }
 
+  function checkMilestones() {
+    while (total >= (milestones + 1) * MILESTONE) {
+      milestones += 1;
+      toast = `Milestone ${milestones} — all income +25%`;
+      toastAge = 2.6;
+      pop = 0.2;
+    }
+  }
+
   function step(dt) {
     const gain = rate() * dt;
     tokens += gain;
     total += gain;
+    checkMilestones();
     pop = Math.max(0, pop - dt);
+    toastAge = Math.max(0, toastAge - dt);
     saveTimer -= dt;
     if (saveTimer <= 0) {
       saveTimer = 1;
@@ -111,11 +131,18 @@ export function create(root, api) {
     ctx.fillText(fmt(tokens), 12, 42);
     ctx.fillStyle = "rgba(255,252,240,0.5)";
     ctx.font = "10px monospace";
-    ctx.fillText(`${fmt(rate())}/sec · ${fmt(total)} all time`, 12, 60);
+    ctx.fillText(`${fmt(rate())}/sec · ${fmt(total)} all time · ×${incomeMul().toFixed(2)}`, 12, 60);
+
+    const target = (milestones + 1) * MILESTONE;
+    const progress = Math.min(1, total / target);
+    ctx.fillStyle = "rgba(255,252,240,0.12)";
+    ctx.fillRect(12, 68, W - 24, 4);
+    ctx.fillStyle = COLORS.paper;
+    ctx.fillRect(12, 68, (W - 24) * progress, 4);
 
     const cx = W / 2;
-    const cy = 132;
-    const r = 54 + pop * 20;
+    const cy = 143;
+    const r = 50 + pop * 20;
     ctx.fillStyle = "#2b2418";
     ctx.beginPath();
     ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
@@ -129,7 +156,7 @@ export function create(root, api) {
     ctx.textAlign = "center";
     ctx.fillText("TAP", cx, cy - 2);
     ctx.font = "bold 18px monospace";
-    ctx.fillText(`+${fmt(clickPower * costMul)}`, cx, cy + 22);
+    ctx.fillText(`+${fmt(clickPower * costMul * incomeMul())}`, cx, cy + 22);
     ctx.textAlign = "left";
 
     for (let i = 0; i < GENERATORS.length; i += 1) {
@@ -147,7 +174,7 @@ export function create(root, api) {
       ctx.font = "10px monospace";
       ctx.fillText(gen.name, 24, y + 13);
       ctx.fillStyle = "rgba(255,252,240,0.45)";
-      ctx.fillText(`${gen.base}/s each · owned ${owned[i]}`, 24, y + 25);
+      ctx.fillText(`${fmt(gen.base * incomeMul())}/s each · owned ${owned[i]}`, 24, y + 25);
 
       ctx.fillStyle = affordable ? COLORS.paper : "#3b3529";
       ctx.fillRect(W - 156, y + 4, 132, 22);
@@ -162,6 +189,14 @@ export function create(root, api) {
     ctx.fillStyle = "rgba(255,252,240,0.5)";
     ctx.font = "10px monospace";
     ctx.fillText(`DOUBLE CLICKS  ${fmt(price)}   (x${costMul})`, 24, H - 6);
+
+    if (toastAge > 0) {
+      ctx.fillStyle = `rgba(239,193,68,${Math.min(1, toastAge)})`;
+      ctx.font = "bold 11px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(toast, W / 2, 100);
+      ctx.textAlign = "left";
+    }
   }
 
   function loop(now) {
@@ -179,7 +214,7 @@ export function create(root, api) {
     const x = ((event.clientX - rect.left) / rect.width) * W;
     const y = ((event.clientY - rect.top) / rect.height) * H;
 
-    if (Math.hypot(x - W / 2, y - 132) < 64) {
+    if (Math.hypot(x - W / 2, y - 143) < 64) {
       tap();
       return;
     }
@@ -199,7 +234,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Idle Arcade",
     copyText:
-      "Tap the token to earn, then buy machines that earn while you sit there. Every machine gets dearer, every so often double your click. Nothing ends, nothing is timed — the counter just keeps going.",
+      "Tap the token to earn, then buy machines that earn while you sit there. Every machine gets dearer, every so often double your click, and every 5,000 tokens earned in a run is a milestone that lifts all income by 25% for the rest of it.",
     action: "Open the arcade",
     onAction: reset,
   });

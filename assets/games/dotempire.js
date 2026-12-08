@@ -21,6 +21,9 @@ export function create(root, api) {
   let bots = [];
   let time = 0;
   let eaten = 0;
+  let dash = 0;
+  let dashCooldown = 0;
+  let lastTap = 0;
 
   function sprinkle() {
     dots = [];
@@ -47,6 +50,9 @@ export function create(root, api) {
     for (let i = 0; i < BOTS; i += 1) bots.push(makeBot(9 + Math.random() * 9));
     time = 0;
     eaten = 0;
+    dash = 0;
+    dashCooldown = 0;
+    lastTap = 0;
     state = "run";
     api.setScore(13);
     overlay.hide();
@@ -67,8 +73,18 @@ export function create(root, api) {
     draw();
   }
 
+  function fireDash() {
+    if (state !== "run" || dashCooldown > 0) return;
+    dash = 0.2;
+    dashCooldown = 2.4;
+  }
+
   function step(dt) {
     time += dt;
+    dash = Math.max(0, dash - dt);
+    dashCooldown = Math.max(0, dashCooldown - dt);
+    if (player.r > 34) player.r = Math.max(34, player.r - dt * 0.16);
+
     let dx = 0;
     let dy = 0;
     if (keys.has("left")) dx -= 1;
@@ -85,7 +101,7 @@ export function create(root, api) {
       }
     }
     const norm = Math.hypot(dx, dy) || 1;
-    const speed = clamp(190 - player.r * 1.9, 70, 190);
+    const speed = clamp(190 - player.r * 1.9, 70, 190) * (dash > 0 ? 2.4 : 1);
     player.x = clamp(player.x + (dx / norm) * speed * dt, player.r, W - player.r);
     player.y = clamp(player.y + (dy / norm) * speed * dt, player.r, H - player.r);
 
@@ -187,6 +203,7 @@ export function create(root, api) {
       ctx.stroke();
     }
     ctx.fillStyle = COLORS.paper;
+    if (dash > 0) ctx.fillStyle = COLORS.cream;
     ctx.beginPath();
     ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
     ctx.fill();
@@ -202,6 +219,16 @@ export function create(root, api) {
     ctx.fillStyle = "rgba(255,252,240,0.6)";
     ctx.font = "10px monospace";
     ctx.fillText("eat smaller blobs, run from bigger ones", 12, H - 12);
+
+    const ready = dashCooldown <= 0;
+    ctx.fillStyle = "rgba(255,252,240,0.2)";
+    ctx.fillRect(W - 92, H - 20, 80, 6);
+    ctx.fillStyle = ready ? COLORS.paper : "#7fc8f8";
+    ctx.fillRect(W - 92, H - 20, 80 * (1 - dashCooldown / 2.4), 6);
+    ctx.fillStyle = ready ? COLORS.paper : "rgba(255,252,240,0.5)";
+    ctx.textAlign = "right";
+    ctx.fillText(ready ? "DASH READY" : "DASH", W - 12, H - 26);
+    ctx.textAlign = "left";
   }
 
   function loop(now) {
@@ -223,6 +250,11 @@ export function create(root, api) {
   const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowup: "up", w: "up", arrowdown: "down", s: "down" };
 
   function onKeyDown(event) {
+    if (event.code === "Space" || event.key === "Shift") {
+      event.preventDefault();
+      fireDash();
+      return;
+    }
     const dir = KEYS[event.key.toLowerCase()];
     if (!dir) return;
     event.preventDefault();
@@ -241,6 +273,9 @@ export function create(root, api) {
     aim.x = p.x;
     aim.y = p.y;
     steering = true;
+    const now = performance.now();
+    if (now - lastTap < 300) fireDash();
+    lastTap = now;
     canvas.setPointerCapture?.(event.pointerId);
   }
 
@@ -266,7 +301,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Dot Empire",
     copyText:
-      "Slide your blob around with the pointer, a held thumb, or WASD and grow on pellets. You can swallow anything smaller than you; anything bigger swallows you. Rivals respawn, so size is the only armour.",
+      "Slide your blob around with the pointer, a held thumb, or WASD and grow on pellets. You can swallow anything smaller than you; anything bigger swallows you. Space, Shift or a double tap dashes out of trouble on a short cooldown, and a very large blob slowly loses mass.",
     action: "Start small",
     onAction: reset,
   });
