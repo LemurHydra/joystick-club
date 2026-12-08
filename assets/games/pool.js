@@ -375,8 +375,7 @@ export function create(root, api) {
       ctx.arc(ball.x, ball.y, ball.r - 1.4, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.fillStyle = ball.number >= 8 ? "#14110e" : "rgba(20,17,14,0.78)";
-      if (ball.number === 4 || ball.number === 8 || ball.number === 1) ctx.fillStyle = "#14110e";
+      ctx.fillStyle = ball.number === 9 ? "#FFFCF0" : "#14110e";
       ctx.font = "bold 8px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
