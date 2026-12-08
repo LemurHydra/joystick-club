@@ -243,7 +243,17 @@ export function create(root, api) {
       }
     }
     nextColour = freshColour();
-    if (shotsFired % 6 === 0) dropRow();
+    if (shotsFired % 6 === 0) {
+      dropRow();
+      for (let row = 0; row < grid.length; row += 1) {
+        for (let col = 0; col < COLS; col += 1) {
+          if (grid[row][col] && row >= MAX_ROWS - 1) {
+            finish();
+            return;
+          }
+        }
+      }
+    }
   }
 
   function shoot() {

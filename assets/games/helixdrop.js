@@ -282,10 +282,10 @@ export function create(root, api) {
 
     ctx.fillStyle = "rgba(255,252,240,0.85)";
     ctx.font = "bold 15px monospace";
-    ctx.fillText(`${score} m`, 16, 28);
+    ctx.fillText(String(score), 16, 28);
     ctx.fillStyle = "rgba(255,252,240,0.35)";
     ctx.font = "9px monospace";
-    ctx.fillText("DEPTH", 16, 42);
+    ctx.fillText("RINGS", 16, 42);
 
     for (let i = 0; i < 3; i += 1) {
       ctx.fillStyle = i < lives ? "#EFC144" : "rgba(255,252,240,0.15)";
