@@ -1,17 +1,30 @@
 # Joystick Club
 
-A small browser arcade: six hand-built games, no accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
+A small browser game library: nineteen hand-built games across arcade, puzzle, word, reflex, strategy and cards. No accounts, no ads, no tracking. Best scores live in `localStorage` on the player's device.
 
 ## Games
 
-| # | Cabinet | Type | Controls |
-|---|---------|------|----------|
-| 01 | Worm Run | Snake | Arrows / WASD, swipe |
-| 02 | Double Up | 2048 | Arrows / WASD, swipe |
-| 03 | Brick Shift | Breakout | Mouse / arrows |
-| 04 | Pair Hunt | Memory match | Click / tap |
-| 05 | Minesweeper | Logic | Click, right-click or flag mode |
-| 06 | Night Pong | Pong vs. house AI | Mouse / arrows |
+| # | Cabinet | Type | Since | Controls |
+|---|---------|------|-------|----------|
+| 01 | Worm Run | Arcade | 1976 | Arrows / WASD, swipe |
+| 02 | Double Up | Puzzle | 2014 | Arrows / WASD, swipe |
+| 03 | Brick Shift | Arcade | 1976 | Mouse / arrows |
+| 04 | Pair Hunt | Puzzle | 1959 | Click / tap |
+| 05 | Minesweeper | Puzzle | 1989 | Click, right-click or flag mode |
+| 06 | Night Pong | Arcade | 1972 | Mouse / arrows |
+| 07 | Falling Blocks | Arcade | 1984 | Arrows, space |
+| 08 | Invaders | Arcade | 1978 | Arrows, space |
+| 09 | Cave Flap | Arcade | 2013 | Space / tap |
+| 10 | Light Cycles | Arcade | 1982 | Arrows / WASD |
+| 11 | Blackout | Puzzle | 1995 | Click |
+| 12 | Slide Fifteen | Puzzle | 1880 | Click / tap |
+| 13 | Towers of Hanoi | Puzzle | 1883 | Click / tap |
+| 14 | Three In A Row | Strategy | 1300 BC | Click |
+| 15 | Five Letters | Word | 2021 | Keyboard / on-screen keys |
+| 16 | Hangman | Word | 1890 | Click |
+| 17 | Quick Draw | Reflex | 2004 | Click |
+| 18 | Mole Rush | Reflex | 1976 | Click / tap |
+| 19 | Twenty-One | Card | 1700 | Click |
 
 ## Run locally
 
@@ -27,17 +40,23 @@ Any static file server works, including `npx serve .`.
 ## Structure
 
 ```
-index.html            page shell, masthead, catalogue, cabinet stage
-assets/styles.css     full design system and game styles
-assets/main.js        catalogue data, hash router, score storage
+index.html            page shell, masthead, library, cabinet stage
+assets/styles.css     design system, library layout, game styles
+assets/main.js        catalogue data, filters, hash router, score storage
 assets/games/*.js     one module per cabinet, each exports create(root, api)
 ```
 
-Every game module returns `{ restart, destroy }`, so opening another cabinet always tears the previous one down cleanly.
+Every game module returns `{ restart, destroy }`, so opening another cabinet always tears the previous one down cleanly. The shared API is tiny: `setScore`, `getBest`, `submit` for local bests, plus the `makeOverlay` and `makeCanvas` helpers.
+
+## Adding a game
+
+1. Add an entry to the `GAMES` array in `assets/main.js` with a unique `id`, category, year and score labels.
+2. Create `assets/games/<id>.js` exporting `create(root, api)`.
+3. Use the helpers in `assets/games/shared.js`; call `api.submit(value)` when a run ends.
 
 ## Deploy
 
-The repository is static, so Vercel serves it without a build step: framework preset **Other**, no build command, output directory `.` (the repository root).
+The repository is static, so Vercel serves it without a build step: framework preset **Other**, no build command, output directory `.` (the repository root). Pushes to `main` deploy automatically.
 
 ## Licence
 
