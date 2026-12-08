@@ -1,0 +1,300 @@
+/* Joystick Club — phone and tablet layer for every cabinet */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  overscroll-behavior-y: contain;
+}
+
+/* ---------- touch devices ---------- */
+
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iOS zooms any field under 16px the moment it is focused */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  /* hover states that stick to a thumb */
+  .card:hover,
+  .btn:hover {
+    transform: none;
+  }
+
+  .card:hover {
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .filter:hover {
+    background: transparent;
+  }
+
+  .filter[aria-pressed="true"]:hover {
+    background: var(--ink);
+  }
+}
+
+/* thumb-sized controls */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 46px;
+  }
+
+  .filter {
+    padding: 10px 13px;
+  }
+
+  .overlay .btn {
+    min-height: 48px;
+    padding: 0 24px;
+  }
+
+  .fld__swatch {
+    width: 46px;
+    height: 46px;
+  }
+
+  .phr-key {
+    width: 36px;
+    height: 40px;
+  }
+
+  .kl__key {
+    height: 46px;
+  }
+
+  .cwd-cell,
+  .kk__cell,
+  .pth__cell,
+  .blk__cell,
+  .odo__tile,
+  .nh__cell {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 720px) {
+  .stage {
+    padding: 22px 0 28px;
+  }
+
+  .stage__bar {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .stage__index {
+    min-width: 44px;
+    height: 44px;
+    font-size: 0.82rem;
+  }
+
+  .stage__bar h2 {
+    font-size: clamp(1.4rem, 6vw, 1.9rem);
+  }
+
+  .stage__grid {
+    gap: 18px;
+    padding-top: 16px;
+  }
+
+  .cabinet {
+    padding: 6px;
+  }
+
+  .cabinet__screen {
+    min-height: 0;
+  }
+
+  .cabinet__screen > canvas {
+    max-height: 58vh;
+  }
+
+  .hud {
+    gap: 8px 16px;
+    padding-top: 10px;
+  }
+
+  .hud__stat strong {
+    font-size: 1.3rem;
+  }
+
+  .overlay {
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .overlay__copy {
+    font-size: 0.86rem;
+  }
+
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    margin-bottom: 20px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter {
+    flex: 0 0 auto;
+  }
+
+  .grid {
+    gap: 14px;
+  }
+
+  .card {
+    padding: 15px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .brief__controls li {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .fc-cell,
+  .fc-found {
+    width: 34px;
+    height: 46px;
+  }
+
+  .pyr-card,
+  .pyr-gap {
+    width: 32px;
+    height: 44px;
+  }
+
+  .war-card {
+    width: 54px;
+    height: 76px;
+  }
+
+  .hilo-card {
+    width: 64px;
+    height: 88px;
+  }
+
+  .yz-die {
+    width: 46px;
+    height: 52px;
+  }
+
+  .wat__tube {
+    width: 36px;
+  }
+
+  .bkg-pt {
+    aspect-ratio: 0.58;
+  }
+
+  .snl-num,
+  .snl-jump {
+    font-size: 0.3rem;
+  }
+
+  .pno__board {
+    height: 320px;
+  }
+}
+
+/* ---------- on-screen pad for the keyboard cabinets ---------- */
+
+.touchpad {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, auto));
+  gap: 6px;
+  width: min(100%, 250px);
+  margin: 10px auto 2px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: none) {
+  .touchpad {
+    display: grid;
+  }
+}
+
+.touchpad__key {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  padding: 0;
+  border: 2px solid rgba(255, 252, 240, 0.32);
+  border-radius: 4px;
+  background: #241f1a;
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touchpad__key.is-pressed {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.touchpad__key--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.touchpad__key--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.touchpad__key--down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.touchpad__key--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.touchpad__key--action {
+  grid-column: 3;
+  grid-row: 1;
+  border-color: rgba(239, 193, 68, 0.7);
+  color: var(--paper);
+  font-family: var(--pixel);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
