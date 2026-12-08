@@ -117,8 +117,8 @@
 
 .club__stamps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17px, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(auto-fill, minmax(20px, 1fr));
+  gap: 4px;
 }
 
 .stamp {
@@ -282,7 +282,8 @@
   }
 
   .club__stamps {
-    grid-template-columns: repeat(auto-fill, minmax(15px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+    gap: 4px;
   }
 
   .sound-toggle {
