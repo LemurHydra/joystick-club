@@ -64,6 +64,11 @@ export function makeCanvas(root, width, height, label) {
 
   const ctx = canvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  /* A few cabinets measure the board with canvas.width/height. They want the
+     design size, not the doubled backing store, so report that on the node. */
+  Object.defineProperty(canvas, "width", { configurable: true, get: () => width });
+  Object.defineProperty(canvas, "height", { configurable: true, get: () => height });
   return canvas;
 }
 

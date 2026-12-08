@@ -74,17 +74,18 @@ body.is-immersed {
   font-size: 1.5rem;
 }
 
+/* the exit control sits above the cabinet's own start / game-over card */
 .cabinet[data-expanded="true"] .cabinet__exit {
   display: inline-flex;
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
-  z-index: 2;
+  z-index: 20;
   align-items: center;
   min-height: 38px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 252, 240, 0.35);
-  background: rgba(10, 9, 8, 0.72);
+  border: 1px solid rgba(255, 252, 240, 0.45);
+  background: rgba(10, 9, 8, 0.88);
   color: var(--cream);
   font-family: var(--pixel);
   font-size: 0.55rem;
@@ -116,5 +117,16 @@ body.is-immersed {
   .cabinet[data-expanded="true"] .game-canvas {
     width: 100%;
     max-height: calc(100vh - 130px);
+  }
+}
+
+@media (max-height: 480px) {
+  .cabinet[data-expanded="true"] .hud {
+    gap: 4px 14px;
+    padding-top: 2px;
+  }
+
+  .cabinet[data-expanded="true"] .hud__stat strong {
+    font-size: 1.1rem;
   }
 }
