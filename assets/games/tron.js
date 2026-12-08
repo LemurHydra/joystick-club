@@ -1,4 +1,4 @@
-import { COLORS, makeCanvas, makeOverlay } from "./shared.js";
+import { COLORS, makeCanvas, makeOverlay, makeTouchPad } from "./shared.js";
 
 const COLS = 40;
 const ROWS = 30;
@@ -215,13 +215,29 @@ export function create(root, api) {
 
   window.addEventListener("keydown", onKey);
 
+  makeTouchPad(root, {
+    label: "Turn the cycle",
+    onDirection(dir) {
+      const map = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 },
+      };
+      const vec = map[dir];
+      if (!vec || state !== "playing") return;
+      if (vec.x === -player.dx && vec.y === -player.dy) return;
+      player.next = vec;
+    },
+  });
+
   state = "idle";
   player = { x: 4, y: 15, dx: 1, dy: 0, next: null, trail: [] };
   ai = { x: COLS - 5, y: 15, dx: -1, dy: 0, trail: [] };
   draw();
   overlay.show({
     titleText: "Light Cycles",
-    copyText: "You cannot slow down. Turn with the arrow keys and make the house cycle hit a wall first.",
+    copyText: "You cannot slow down. Turn with the arrow keys, WASD or the pad and make the house cycle hit a wall first.",
     action: "Start round",
     onAction: resetRound,
   });

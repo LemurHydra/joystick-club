@@ -55,6 +55,76 @@ export function makeCanvas(root, width, height, label) {
   return canvas;
 }
 
+/* On-screen d-pad for cabinets that would otherwise need a keyboard.
+   Hidden on pointer devices by CSS; the buttons hold while pressed. */
+export function makeTouchPad(root, { onDirection, onAction, action = "Fire", label = "On-screen controls" } = {}) {
+  const pad = document.createElement("div");
+  pad.className = "touchpad";
+  pad.setAttribute("role", "group");
+  pad.setAttribute("aria-label", label);
+
+  const held = new Set();
+  const stopDir = (dir) => {
+    if (!held.has(dir)) return;
+    held.delete(dir);
+    onDirection?.(dir, false);
+  };
+
+  const directions = [
+    ["up", "\u2191"],
+    ["left", "\u2190"],
+    ["down", "\u2193"],
+    ["right", "\u2192"],
+  ];
+
+  for (const [dir, glyph] of directions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `touchpad__key touchpad__key--${dir}`;
+    button.textContent = glyph;
+    button.setAttribute("aria-label", dir);
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      button.setPointerCapture?.(event.pointerId);
+      button.classList.add("is-pressed");
+      held.add(dir);
+      onDirection?.(dir, true);
+    });
+    const release = (event) => {
+      event.preventDefault();
+      button.classList.remove("is-pressed");
+      stopDir(dir);
+    };
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("pointerleave", release);
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
+    pad.append(button);
+  }
+
+  if (onAction) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "touchpad__key touchpad__key--action";
+    button.textContent = action;
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      onAction();
+    });
+    pad.append(button);
+  }
+
+  root.append(pad);
+
+  return {
+    el: pad,
+    releaseAll() {
+      for (const dir of [...held]) stopDir(dir);
+      pad.querySelectorAll(".is-pressed").forEach((el) => el.classList.remove("is-pressed"));
+    },
+  };
+}
+
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const rand = (min, max) => min + Math.random() * (max - min);
