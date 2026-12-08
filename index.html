@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="assets/library-6.css" />
 <link rel="stylesheet" href="assets/mobile.css" />
 <link rel="stylesheet" href="assets/fullscreen.css" />
+<link rel="stylesheet" href="assets/club.css" />
 <script type="module" src="assets/main.js"></script>
 </head>
 <body>
@@ -34,6 +35,7 @@
       <span>No accounts</span>
       <span>105 cabinets</span>
       <span class="strip__end">Scores saved on this device</span>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">Sound on</button>
     </div>
     <div class="masthead__inner">
       <h1 class="wordmark">Joystick<br />Club</h1>
@@ -49,14 +51,42 @@
 </header>
 
 <main>
+  <section class="club" id="club" aria-labelledby="clubTitle">
+    <div class="wrap club__inner">
+      <div class="club__daily">
+        <span class="club__kicker">Cabinet of the day</span>
+        <h2 id="clubTitle">Today at the club</h2>
+        <p class="club__title" id="dailyTitle">—</p>
+        <p class="club__blurb" id="dailyBlurb"></p>
+        <button class="btn btn--primary" id="dailyPlay" type="button">Play today's cabinet</button>
+        <p class="club__streak" id="dailyStreak"></p>
+      </div>
+      <div class="club__card">
+        <div class="club__card-head">
+          <span class="club__kicker">Club card</span>
+          <strong id="stampCount">0/105</strong>
+        </div>
+        <div class="club__stamps" id="stampGrid"></div>
+        <p class="club__hint">Every cabinet you open earns a stamp. Tap a square to jump back to it.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="catalogue" id="catalogue" aria-labelledby="catalogueTitle">
     <div class="wrap">
       <div class="section-head">
         <h2 id="catalogueTitle">The library</h2>
         <span class="count" id="catalogueCount">105 open</span>
       </div>
+      <div class="search">
+        <label class="visually-hidden" for="searchInput">Search cabinets</label>
+        <input id="searchInput" type="search" placeholder="Search 105 cabinets by name or type" autocomplete="off" spellcheck="false" />
+        <span class="search__hint">Press / to search</span>
+      </div>
       <div class="filters" id="filters" role="group" aria-label="Filter games by type"></div>
+      <div class="recent" id="recentRow" hidden></div>
       <div class="grid" id="catalogue-grid"></div>
+      <p class="empty" id="emptyNote" hidden>No cabinet matches that. Clear the search or choose another filter.</p>
     </div>
   </section>
 
