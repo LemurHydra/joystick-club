@@ -194,10 +194,10 @@ export const SIXTH = [
       "Left and right arrows spin too",
       "Three misses ends the run"
     ],
-    "scoreLabel": "Depth",
-    "bestLabel": "Deepest drop",
+    "scoreLabel": "Rings",
+    "bestLabel": "Most rings",
     "lowerIsBetter": false,
-    "unit": " m"
+    "unit": ""
   },
   {
     "id": "goalrush",

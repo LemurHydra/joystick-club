@@ -98,6 +98,7 @@ export function create(root, api) {
     const ty = shot.to.y;
 
     if (tx < GOAL.x + 10 || tx > GOAL.x + GOAL.w - 10) wide = true;
+    if (ty < GOAL.y || ty > GOAL.y + GOAL.h) wide = true;
 
     for (const defender of defenders) {
       const totalY = shot.from.y - shot.to.y;
@@ -504,7 +505,7 @@ export function create(root, api) {
   overlay.show({
     titleText: "Goal Rush",
     copyText:
-      "Five kicks, one keeper and two defenders who will not stand still. Drag to place your shot, release to strike, and aim for the top corners: they pay double. The keeper guesses, but the corners are always worth it.",
+      "Five kicks, one keeper and two defenders who will not stand still. Drag from anywhere to place the shot, then release. The keeper guesses, the defenders block lanes, and the top corners are worth two points instead of one.",
     action: "Place the ball",
     onAction: reset,
   });
