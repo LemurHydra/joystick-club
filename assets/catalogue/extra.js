@@ -223,6 +223,7 @@ export const EXTRA = [
     scoreLabel: "Your store",
     bestLabel: "Best streak",
     lowerIsBetter: false,
+    unit: "",
   },
   {
     id: "solitaire",
