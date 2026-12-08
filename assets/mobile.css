@@ -88,6 +88,23 @@ body {
     min-width: 34px;
     min-height: 34px;
   }
+
+  /* list rows that were only a line high */
+  .cwd-clue {
+    padding: 10px 6px;
+    font-size: 0.78rem;
+  }
+
+  .yz-row {
+    min-height: 36px;
+    padding: 8px 9px;
+    font-size: 0.78rem;
+  }
+
+  .bkg-bar-btn {
+    min-height: 34px;
+    padding: 8px 10px;
+  }
 }
 
 /* ---------- small screens ---------- */
