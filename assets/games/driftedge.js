@@ -18,6 +18,7 @@ export function create(root, api) {
   let latV = 0;
   let held = false;
   let state = "ready";
+  let waiting = true;
   let fall = 0;
   let fallDir = 1;
   let score = 0;
@@ -30,10 +31,11 @@ export function create(root, api) {
 
   function reset() {
     worldS = 0;
-    speed = 145;
+    speed = 0;
     lat = 0;
     latV = 0;
     held = false;
+    waiting = true;
     state = "run";
     fall = 0;
     score = 0;
@@ -59,6 +61,8 @@ export function create(root, api) {
 
   function step(dt) {
     time += dt;
+    if (waiting) return;
+    if (speed === 0) speed = 145;
     speed = Math.min(338, 145 + worldS * 0.012);
     const curvature = (centre(worldS + 9) - 2 * centre(worldS) + centre(worldS - 9)) / 81;
     const push = -curvature * speed * speed * 1.15;
@@ -238,11 +242,11 @@ export function create(root, api) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    if (time < 4 && state === "run") {
+    if ((waiting || (time < 4 && state === "run")) && state === "run") {
       ctx.textAlign = "center";
-      ctx.fillStyle = `rgba(255,252,240,${Math.max(0, 0.65 - time * 0.15)})`;
+      ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.max(0, 0.65 - time * 0.15)})`;
       ctx.font = "10px monospace";
-      ctx.fillText("HOLD TO DRIFT LEFT · RELEASE TO DRIFT RIGHT", W / 2, H - 20);
+      ctx.fillText(waiting ? "HOLD ANYWHERE TO PULL AWAY" : "HOLD TO DRIFT LEFT · RELEASE TO DRIFT RIGHT", W / 2, H - 20);
       ctx.textAlign = "left";
     }
   }
@@ -259,6 +263,7 @@ export function create(root, api) {
   function onDown(event) {
     if (state !== "run") return;
     event.preventDefault();
+    waiting = false;
     held = true;
     canvas.setPointerCapture?.(event.pointerId);
   }
@@ -271,6 +276,7 @@ export function create(root, api) {
   function onKeyDown(event) {
     if (event.key === " " || event.key === "ArrowLeft" || event.key === "a" || event.key === "ArrowUp") {
       event.preventDefault();
+      waiting = false;
       held = true;
     }
   }

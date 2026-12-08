@@ -20,6 +20,7 @@ export function create(root, api) {
   let ropeLength = 0;
   let held = false;
   let state = "ready";
+  let waiting = true;
   let trail = [];
   let score = 0;
   let hintAge = 0;
@@ -49,6 +50,7 @@ export function create(root, api) {
     rope = null;
     ropeLength = 0;
     held = false;
+    waiting = true;
     state = "run";
     trail = [];
     score = 0;
@@ -111,6 +113,7 @@ export function create(root, api) {
   function step(dt) {
     time += dt;
     hintAge += dt;
+    if (waiting) return;
     if (held && !rope) attach();
 
     player.vy += GRAVITY * dt;
@@ -297,11 +300,11 @@ export function create(root, api) {
     ctx.font = "9px monospace";
     ctx.fillText("DISTANCE", 16, 42);
 
-    if (hintAge < 4 && state === "run") {
+    if ((waiting || hintAge < 4) && state === "run") {
       ctx.textAlign = "center";
-      ctx.fillStyle = `rgba(255,252,240,${Math.min(0.7, 4 - hintAge) * 0.6})`;
+      ctx.fillStyle = `rgba(255,252,240,${waiting ? 0.6 : Math.min(0.7, 4 - hintAge) * 0.6})`;
       ctx.font = "10px monospace";
-      ctx.fillText("HOLD TO HOOK · RELEASE TO FLY", W / 2, H - 18);
+      ctx.fillText(waiting ? "HOLD TO HOOK AND DROP IN" : "HOLD TO HOOK · RELEASE TO FLY", W / 2, H - 18);
       ctx.textAlign = "left";
     }
   }
@@ -317,6 +320,7 @@ export function create(root, api) {
   function hold(event) {
     if (state !== "run") return;
     event.preventDefault();
+    waiting = false;
     held = true;
     if (!rope) attach();
     canvas.setPointerCapture?.(event.pointerId);
@@ -333,6 +337,7 @@ export function create(root, api) {
     if (event.key !== " " && event.key !== "ArrowUp") return;
     event.preventDefault();
     if (state !== "run") return;
+    waiting = false;
     held = true;
     if (!rope) attach();
   }
