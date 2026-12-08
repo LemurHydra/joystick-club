@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="assets/library-5.css" />
 <link rel="stylesheet" href="assets/library-6.css" />
 <link rel="stylesheet" href="assets/mobile.css" />
+<link rel="stylesheet" href="assets/fullscreen.css" />
 <script type="module" src="assets/main.js"></script>
 </head>
 <body>
@@ -69,11 +70,15 @@
             <h2 id="stageTitle">Worm Run</h2>
           </div>
         </div>
-        <button class="btn btn--ghost" id="stageClose" type="button">Close cabinet</button>
+        <div class="stage__bar-actions">
+          <button class="btn btn--ghost" id="stageFull" type="button" aria-pressed="false">Full screen</button>
+          <button class="btn btn--ghost" id="stageClose" type="button">Close cabinet</button>
+        </div>
       </div>
 
       <div class="stage__grid">
         <div class="cabinet">
+          <button class="btn btn--ghost cabinet__exit" id="stageFullExit" type="button">Exit full screen</button>
           <div class="cabinet__screen" id="screen"></div>
           <div class="hud">
             <div class="hud__stat">

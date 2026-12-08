@@ -33,6 +33,9 @@ const stageTitle = document.querySelector("#stageTitle");
 const stageGoal = document.querySelector("#stageGoal");
 const stageControls = document.querySelector("#stageControls");
 const screen = document.querySelector("#screen");
+const cabinetEl = document.querySelector(".cabinet");
+const fullBtn = document.querySelector("#stageFull");
+const fullExitBtn = document.querySelector("#stageFullExit");
 const hudScoreLabel = document.querySelector("#hudScoreLabel");
 const hudBestLabel = document.querySelector("#hudBestLabel");
 const hudScore = document.querySelector("#hudScore");
@@ -45,6 +48,7 @@ let activeGame = null;
 let activeInstance = null;
 let bestFlashTimer = 0;
 let activeFilter = "All";
+let immersive = false;
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -182,11 +186,41 @@ async function openGame(id, { updateHash = true } = {}) {
 }
 
 function closeStage({ updateHash = true } = {}) {
+  leaveImmersive();
   destroyActive();
   activeGame = null;
   stage.hidden = true;
   if (updateHash && location.hash) history.pushState(null, "", "#catalogue");
   document.querySelector("#catalogue").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+}
+
+function paintImmersive() {
+  if (cabinetEl) cabinetEl.dataset.expanded = immersive ? "true" : "false";
+  document.body.classList.toggle("is-immersed", immersive);
+  if (fullBtn) {
+    fullBtn.textContent = immersive ? "Leave full screen" : "Full screen";
+    fullBtn.setAttribute("aria-pressed", String(immersive));
+  }
+}
+
+function enterImmersive() {
+  if (stage.hidden) return;
+  immersive = true;
+  paintImmersive();
+  if (cabinetEl && typeof cabinetEl.requestFullscreen === "function") {
+    cabinetEl.requestFullscreen({ navigationUI: "hide" }).catch(() => {
+      /* phone browsers that refuse native fullscreen keep the css layar */
+    });
+  }
+}
+
+function leaveImmersive() {
+  if (!immersive) return;
+  immersive = false;
+  paintImmersive();
+  if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+    document.exitFullscreen().catch(() => {});
+  }
 }
 
 function routeFromHash() {
@@ -196,6 +230,7 @@ function routeFromHash() {
     return;
   }
   if (!stage.hidden) {
+    leaveImmersive();
     destroyActive();
     activeGame = null;
     stage.hidden = true;
@@ -210,18 +245,32 @@ randomBtn.addEventListener("click", () => {
 });
 
 closeBtn.addEventListener("click", () => closeStage());
+fullBtn?.addEventListener("click", () => (immersive ? leaveImmersive() : enterImmersive()));
+fullExitBtn?.addEventListener("click", () => leaveImmersive());
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && immersive) {
+    immersive = false;
+    paintImmersive();
+  }
+});
 
 window.addEventListener("hashchange", routeFromHash);
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !stage.hidden) {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-      document.activeElement.blur();
-    }
-    closeStage();
+  if (event.key !== "Escape" || stage.hidden) return;
+  if (immersive) {
+    event.preventDefault();
+    leaveImmersive();
+    return;
   }
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
+  }
+  closeStage();
 });
 
+paintImmersive();
 renderFilters();
 renderCatalogue();
 routeFromHash();
