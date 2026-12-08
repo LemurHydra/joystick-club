@@ -116,10 +116,10 @@ export const SIXTH = [
     "kind": "Reflex",
     "era": "2020",
     "blurb": "One long bend, one button, and no guardrail worth trusting.",
-    "goal": "The car accelerates by itself down a narrowing road. Hold to drift left, release to drift right, and keep both wheels between the lines. The faster you go, the harder the bends push back.",
+    "goal": "Touch or hold space to pull away, then keep the car between the lines. Hold to drift left, release to drift right; the car accelerates down a narrowing road and the bends push back harder the faster you go.",
     "controls": [
-      "Hold the screen or space to drift left",
-      "Release to drift right",
+      "Touch or press space to pull away",
+      "Hold to drift left, release to drift right",
       "Speed rises the longer you last"
     ],
     "scoreLabel": "Distance",
